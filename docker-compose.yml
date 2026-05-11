@@ -1,0 +1,69 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+      POSTGRES_DB: volunteerportal
+    ports:
+      - "5432:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+
+  minio:
+    image: minio/minio:latest
+    command: server /data --console-address ":9001"
+    environment:
+      MINIO_ROOT_USER: minioadmin
+      MINIO_ROOT_PASSWORD: minioadmin
+    ports:
+      - "9000:9000"
+      - "9001:9001"
+    volumes:
+      - miniodata:/data
+
+  api:
+    build:
+      context: .
+      dockerfile: Dockerfile.api
+    depends_on:
+      - postgres
+      - minio
+    environment:
+      ASPNETCORE_ENVIRONMENT: Development
+      ASPNETCORE_URLS: http://+:8080
+      ConnectionStrings__DefaultConnection: "Host=postgres;Port=5432;Database=volunteerportal;Username=postgres;Password=postgres"
+      Jwt__Issuer: VolunteerPortal
+      Jwt__Audience: VolunteerPortal
+      Jwt__SigningKey: "CHANGE_ME_DOCKER_DEVELOPMENT_KEY_32_CHARS!!"
+      Jwt__AccessTokenMinutes: "120"
+      Jwt__RefreshTokenDays: "14"
+      Minio__Endpoint: "minio:9000"
+      Minio__AccessKey: minioadmin
+      Minio__SecretKey: minioadmin
+      Minio__Bucket: portal-media
+      Minio__UseSsl: "false"
+      SeedAdmin__Email: admin@university.local
+      SeedAdmin__Password: Admin123!
+      SeedDemo__Enabled: "true"
+      SeedDemo__Password: Demo123!
+      Cors__AllowedOrigins__0: "http://localhost:5173"
+      Cors__AllowedOrigins__1: "http://localhost:8080"
+      App__PublicBaseUrl: "http://localhost:5173"
+    ports:
+      - "5256:8080"
+
+  web:
+    build:
+      context: ./web
+      dockerfile: Dockerfile
+      args:
+        VITE_API_URL: ""
+    depends_on:
+      - api
+    ports:
+      - "8080:80"
+
+volumes:
+  pgdata:
+  miniodata:

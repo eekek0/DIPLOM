@@ -1,0 +1,35 @@
+name: ci
+
+on:
+  push:
+    branches: [main, master]
+  pull_request:
+
+jobs:
+  backend:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: "8.0.x"
+      - run: dotnet restore VolunteerPortal.sln
+      - run: dotnet build VolunteerPortal.sln -c Release --no-restore
+      - name: Unit tests
+        run: dotnet test VolunteerPortal.sln -c Release --no-build --filter "Category!=Integration"
+      - name: Integration tests (Docker)
+        run: dotnet test VolunteerPortal.sln -c Release --no-build --filter "Category=Integration"
+
+  frontend:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+      - run: npm install
+        working-directory: web
+      - run: npm run build
+        working-directory: web
+      - run: npm test
+        working-directory: web

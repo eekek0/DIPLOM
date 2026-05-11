@@ -1,0 +1,44 @@
+# .NET
+**/bin/
+**/obj/
+**/.vs/
+**/.idea/
+**/.vscode/
+**/*.user
+**/*.suo
+**/*.csproj.user
+**/*.sln.iml
+
+# .NET test / coverage
+**/TestResults/
+**/Results/
+**/coverage/
+**/cobertura/
+
+# Node / Vite / frontend
+**/node_modules/
+**/dist/
+web/dist/
+
+# local env files
+**/.env
+**/.env.*
+
+# logs
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+
+# macOS
+.DS_Store
+
+# Docker
+*.tar
+*.tgz
+
+# Secrets / environment-specific appsettings
+**/appsettings.Development.json
+**/appsettings.Local.json
+

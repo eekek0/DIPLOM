@@ -1,0 +1,17 @@
+FROM mcr.microsoft.com/dotnet/sdk:8.0 AS build
+WORKDIR /src
+COPY VolunteerPortal.sln ./
+COPY src/VolunteerPortal.Domain/VolunteerPortal.Domain.csproj src/VolunteerPortal.Domain/
+COPY src/VolunteerPortal.Application/VolunteerPortal.Application.csproj src/VolunteerPortal.Application/
+COPY src/VolunteerPortal.Infrastructure/VolunteerPortal.Infrastructure.csproj src/VolunteerPortal.Infrastructure/
+COPY src/VolunteerPortal.Api/VolunteerPortal.Api.csproj src/VolunteerPortal.Api/
+RUN dotnet restore src/VolunteerPortal.Api/VolunteerPortal.Api.csproj
+COPY src/ ./src/
+RUN dotnet publish src/VolunteerPortal.Api/VolunteerPortal.Api.csproj -c Release -o /app /p:UseAppHost=false
+
+FROM mcr.microsoft.com/dotnet/aspnet:8.0
+WORKDIR /app
+COPY --from=build /app .
+ENV ASPNETCORE_URLS=http://+:8080
+EXPOSE 8080
+ENTRYPOINT ["dotnet", "VolunteerPortal.Api.dll"]
